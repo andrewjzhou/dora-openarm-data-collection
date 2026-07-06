@@ -75,7 +75,7 @@ nodes:
     path: dora-openarm-mujoco
     args: "--scene demo --keyframe home --enable-collision --ctrl --viewer --render"
     env:
-      DISPLAY: ":1" # needed when running headless with Xvfb
+      DISPLAY: ":0" # use the real X display on this machine
     inputs:
       position_left: ik/position_left
       position_right: ik/position_right

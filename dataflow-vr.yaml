@@ -32,15 +32,15 @@ nodes:
       camera_wrist_left:
         source: camera-wrist-left/image
         queue_size: 1
-      camera_head_left:
-        source: camera-head-stereo-splitter/image_0
-        queue_size: 1
-      camera_head_right:
-        source: camera-head-stereo-splitter/image_1
-        queue_size: 1
-      camera_ceiling:
-        source: camera-ceiling/image
-        queue_size: 1
+      # camera_head_left:
+      #   source: camera-head-stereo-splitter/image_0
+      #   queue_size: 1
+      # camera_head_right:
+      #   source: camera-head-stereo-splitter/image_1
+      #   queue_size: 1
+      # camera_ceiling:
+      #   source: camera-ceiling/image
+      #   queue_size: 1
       arm_status_right:
         source: follower-right/status
       arm_status_left:
@@ -132,7 +132,7 @@ nodes:
   - id: follower-right
     build: pip install -e nodes/dora-openarm
     path: dora-openarm
-    args: "--side right --align-trigger gripper"
+    args: "--side right --align-trigger gripper --config openarm_cell_right.yaml"
     inputs:
       # Event ID is only used. Event value isn't used.
       request_state: ik/position_right
@@ -145,7 +145,7 @@ nodes:
   - id: follower-left
     build: pip install -e nodes/dora-openarm
     path: dora-openarm
-    args: "--side left --align-trigger gripper"
+    args: "--side left --align-trigger gripper --config openarm_cell_left.yaml"
     inputs:
       request_state: ik/position_left
       move_position: ik/position_left
@@ -154,14 +154,15 @@ nodes:
       - state
       - status
 
-  - id: lifter
-    build: pip install -e nodes/dora-openarm-cell-lifter
-    path: dora-openarm-cell-lifter
-    inputs:
-      joystick_y: udp-receiver/joystick_y
-    outputs:
-      - elevation_observation
-      - elevation_action
+  # ── lifter disabled: requires can2 (not present on this setup) ──
+  # - id: lifter
+  #   build: pip install -e nodes/dora-openarm-cell-lifter
+  #   path: dora-openarm-cell-lifter
+  #   inputs:
+  #     joystick_y: udp-receiver/joystick_y
+  #   outputs:
+  #     - elevation_observation
+  #     - elevation_action
 
   - id: camera-wrist-left
     build: pip install opencv-video-capture
@@ -178,50 +179,52 @@ nodes:
     outputs:
       - image
 
-  - id: camera-head-stereo
-    build: pip install opencv-video-capture
-    path: opencv-video-capture
-    env:
-      # Please configure!
-      # Stereo camera: left and right images placed side by side in one frame.
-      CAPTURE_PATH: "/dev/camera_head_stereo"
-      ENCODING: "bgr8"
-      IMAGE_HEIGHT: 720
-      IMAGE_WIDTH: 2560
-    inputs:
-      tick: quittable-tick-camera/tick
-    outputs:
-      - image
+  # ── head-stereo camera disabled: no /dev/camera_head_stereo on this setup ──
+  # - id: camera-head-stereo
+  #   build: pip install opencv-video-capture
+  #   path: opencv-video-capture
+  #   env:
+  #     # Please configure!
+  #     # Stereo camera: left and right images placed side by side in one frame.
+  #     CAPTURE_PATH: "/dev/camera_head_stereo"
+  #     ENCODING: "bgr8"
+  #     IMAGE_HEIGHT: 720
+  #     IMAGE_WIDTH: 2560
+  #   inputs:
+  #     tick: quittable-tick-camera/tick
+  #   outputs:
+  #     - image
 
-  - id: camera-head-stereo-splitter
-    build: pip install -e nodes/dora-opencv-image-splitter
-    path: dora-opencv-image-splitter
-    env:
-      SPLIT_MODE: "vertical"
-      NUM_SPLITS: 2
-      JPEG_QUALITY: 90
-      IMAGE_HEIGHT: 720
-      IMAGE_WIDTH: 2560
-    inputs:
-      image: camera-head-stereo/image
-    outputs:
-      - image_0
-      - image_1
+  # - id: camera-head-stereo-splitter
+  #   build: pip install -e nodes/dora-opencv-image-splitter
+  #   path: dora-opencv-image-splitter
+  #   env:
+  #     SPLIT_MODE: "vertical"
+  #     NUM_SPLITS: 2
+  #     JPEG_QUALITY: 90
+  #     IMAGE_HEIGHT: 720
+  #     IMAGE_WIDTH: 2560
+  #   inputs:
+  #     image: camera-head-stereo/image
+  #   outputs:
+  #     - image_0
+  #     - image_1
 
-  - id: camera-ceiling
-    build: pip install opencv-video-capture
-    path: opencv-video-capture
-    env:
-      # Please configure!
-      CAPTURE_PATH: "/dev/camera_ceiling"
-      ENCODING: "jpeg"
-      IMAGE_HEIGHT: 600
-      IMAGE_WIDTH: 960
-      JPEG_QUALITY: 90
-    inputs:
-      tick: quittable-tick-camera/tick
-    outputs:
-      - image
+  # ── ceiling camera disabled: no /dev/camera_ceiling on this setup ──
+  # - id: camera-ceiling
+  #   build: pip install opencv-video-capture
+  #   path: opencv-video-capture
+  #   env:
+  #     # Please configure!
+  #     CAPTURE_PATH: "/dev/camera_ceiling"
+  #     ENCODING: "jpeg"
+  #     IMAGE_HEIGHT: 600
+  #     IMAGE_WIDTH: 960
+  #     JPEG_QUALITY: 90
+  #   inputs:
+  #     tick: quittable-tick-camera/tick
+  #   outputs:
+  #     - image
 
   - id: recorder
     build: pip install -e nodes/dora-openarm-dataset-recorder
@@ -237,8 +240,8 @@ nodes:
       arm_left_observation: follower-left/state
       camera_wrist_right: camera-wrist-right/image
       camera_wrist_left: camera-wrist-left/image
-      camera_head_left: camera-head-stereo-splitter/image_0
-      camera_head_right: camera-head-stereo-splitter/image_1
-      camera_ceiling: camera-ceiling/image
-      elevation_action: lifter/elevation_action
-      elevation_observation: lifter/elevation_observation
+      # camera_head_left: camera-head-stereo-splitter/image_0
+      # camera_head_right: camera-head-stereo-splitter/image_1
+      # camera_ceiling: camera-ceiling/image
+      # elevation_action: lifter/elevation_action
+      # elevation_observation: lifter/elevation_observation
